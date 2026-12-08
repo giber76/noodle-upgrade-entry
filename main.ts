@@ -41,3 +41,12 @@ if ((entry.match(/\./g) ?? []).length !== 1) {
 }
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'entry.txt'), entry);
+
+// Read the entry back and validate it: a silent write failure or a
+// future edit that breaks the gate must fail loudly here instead of
+// submitting an invalid entry.
+const back = readFileSync(join(outDir, 'entry.txt'), 'utf8');
+if (back !== entry) {
+  throw new Error('entry.txt does not match the entry just written');
+}
+console.log(`wrote ${join(outDir, 'entry.txt')} (${entry.length} characters)`);
